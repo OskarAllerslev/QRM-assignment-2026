@@ -1,6 +1,7 @@
 
 ---
 title: "Assignment QRM"
+author: "Magnus Sivertsen, Hugo Hendil, Oskar Allerslev"
 output: pdf_document
 date: "2026-03-09"
 ---
@@ -28,7 +29,7 @@ data <- get_data()
 
 We inspect each of the distributions by looking at the marginal distributions.
 
-```{r, results =  'hide', echo = FALSE}
+```{r, results =  'hide', echo = FALSE, fig.width = 10, fig.height = 10}
 par(mfrow = c(2, 2))
 fitdistrplus::descdist(data$GOOG, boot = 100)
 fitdistrplus::descdist(data$MSFT, boot = 100)
@@ -195,45 +196,104 @@ sim_2 <- multi_t_fit(port.2)
 
 
 ```{r, echo = FALSE, results = 'hide', warning = FALSE, message = FALSE}
+combined_1 <- ggplot2::ggplot() +
+  ggplot2::geom_point(
+    data = port.1,
+    mapping = ggplot2::aes(x = GOOG, y = MSFT, color = "Observeret"),
+    alpha =0.9, size = 1 
+  ) +
+  ggplot2::geom_smooth(
+    data = port.1,
+    mapping = ggplot2::aes(x = GOOG, y = MSFT),
+    method = "lm",
+    color = "black",
+    se = FALSE
+  ) +
+  ggplot2::geom_point(
+    data = sim_1$simulated,
+    mapping = ggplot2::aes(x = sim1, y = sim2, color = "Simuleret"),
+    alpha = 0.5, 
+    size = 1
+  ) +
+  ggplot2::geom_smooth(
+    data = sim_1$simulated,
+    mapping = ggplot2::aes(x = sim1, y = sim2),
+    method = "lm",
+    color = "steelblue",
+    size = 1, 
+    se = FALSE
+  ) +
+  ggplot2::geom_abline(linetype = "dashed", color = "black", alpha = 1) +
+  ggplot2::scale_color_manual(
+    values = c("Observeret" = "black", "Simuleret" = "steelblue")
+  ) +
+  ggplot2::theme_minimal(base_size = 14) +
+  ggplot2::labs(
+    title = "GOOG vs MSFT",
+    subtitle = "Observeret vs. Simuleret data",
+    x = "GOOG",
+    y = "MSFT",
+    color = "Data type"
+  ) +
+  ggplot2::theme(legend.position = "bottom")
 
-ss1 <- ggplot2::ggplot(data = sim_1$simulated, mapping = ggplot2::aes(x = sim1, y = sim2)) +
-    ggplot2::geom_point() +  
-    ggplot2::geom_smooth(method = "lm") + 
-    ggplot2::geom_abline() + 
-    ggplot2::theme_minimal() + 
-    ggplot2::labs(x = "GOOG") +
-    ggplot2::labs(y = "MSFT") + 
-    ggplot2::labs(title = "Simulated data")
+combined_2 <- ggplot2::ggplot() +
+  ggplot2::geom_point(
+    data = port.2,
+    mapping = ggplot2::aes(x = MRK, y = IDU, color = "Observeret"),
+    alpha = 0.9,
+    size = 1
+  ) +
+  ggplot2::geom_smooth(
+    data = port.2,
+    mapping = ggplot2::aes(x = MRK, y = IDU),
+    method = "lm",
+    color = "black",
+    se = FALSE
+  ) +
+  ggplot2::geom_point(
+    data = sim_2$simulated,
+    mapping = ggplot2::aes(x = sim1, y = sim2, color = "Simuleret"),
+    alpha = 0.5, 
+    size = 1
+  ) +
+  ggplot2::geom_smooth(
+    data = sim_2$simulated,
+    mapping = ggplot2::aes(x = sim1, y = sim2),
+    method = "lm",
+    color = "indianred",
+    size = 1,
+    se = FALSE
+  ) +
+  ggplot2::geom_abline(linetype = "dashed", color = "black", alpha = 1) +
+  ggplot2::scale_color_manual(
+    values = c("Observeret" = "black", "Simuleret" = "indianred")
+  ) +
+  ggplot2::theme_minimal(base_size = 14) +
+  ggplot2::labs(
+    title = "MRK vs IDU",
+    subtitle = "Observeret vs. Simuleret data",
+    x = "MRK",
+    y = "IDU",
+    color = "Data type"
+  ) +
+  ggplot2::theme(legend.position = "bottom")
 
-ss2 <- ggplot2::ggplot(data = sim_2$simulated, mapping = ggplot2::aes(x = sim1, y = sim2)) +
-    ggplot2::geom_point() +  
-    ggplot2::geom_smooth(method = "lm") + 
-    ggplot2::geom_abline() + 
-    ggplot2::theme_minimal()  + 
-    ggplot2::labs(x = "MRK") +
-    ggplot2::labs(y = "IDU") + 
-    ggplot2::labs(title = "Simulated data")
-
-pp1 <- ggplot2::ggplot(data = port.1, mapping = ggplot2::aes(x = GOOG, y = MSFT)) +
-    ggplot2::geom_point() +  
-    # ggplot2::stat_identity() + 
-    ggplot2::geom_smooth(method = "lm") + 
-    ggplot2::geom_abline() + 
-    ggplot2::theme_minimal()  + 
-    ggplot2::labs(title = "Observed data")
-
-pp2 <- ggplot2::ggplot(data = port.2, mapping = ggplot2::aes(x = MRK, y = IDU)) +
-    ggplot2::geom_point() +  
-    # ggplot2::stat_identity() + 
-    ggplot2::geom_smooth(method = "lm") + 
-    ggplot2::geom_abline() + 
-    ggplot2::theme_minimal()  + 
-    ggplot2::labs(title = "Observed data")
-(pp1 + ss1) / (pp2 + ss2)
-
+patchwork::wrap_plots(combined_1, combined_2)
 ```
 
+Here we see that the lm lines are almost identical for the GOOG/MSFT pair, which indicates a very good fit. 
+For the MRK/IDU their is a greater disparity, but we find this acceptable, and could also be due to some more unfavourable sampling.
+We then decide to go forward with the multidimensional t-distribution (elliptical distribution).
 
+```{r, echo = FALSE, , warning = FALSE, message = FALSE}
+print("First fit")
+print( sim_1$fit)
+
+print("Second fit")
+print( sim_2$fit)
+
+```
 
 # 4. Next, consider an alternative approach using copulas. To this end, determine the marginal distributions as follows: (i) choose a generalised Pareto distribution for the large values, and (ii) use the empirical distribution for the small values (observing that these empirical distributions are “nearly” continuous when the number of observations is large). ----
 
@@ -388,6 +448,9 @@ which supports our conclusions from 4.
 
 ## Coefficient of upper tail dependence
 
+Instead of plotting the tail dependence for a set of u's, we choose the $0.95$ quantile to calculate the tail dependence at.
+
+
 ```{r, echo = FALSE, warning = FALSE, message = FALSE}
 
 utd_gm <- UpperTailDependence(copula_data = copula_data)
@@ -445,14 +508,21 @@ $$
 ```{r, echo = FALSE, warning = FALSE, message = FALSE}
 print(summary(fit_t_gm))
 print(summary(fit_gauss_mi))
+```
+
+Lookin at these two fits, for the: gaussian, t distributions, we note down the $\rho$ estimate.
+
+We want to compare this with the observed one. 
+
+
+```{r, echo = FALSE, warning = FALSE, message = FALSE}
 rho_k_1 <- sin(pi * r1 / 2)
 rho_k_2 <- sin(pi * r2 / 2)
 print(base::paste0("T-copula: rho = sin(pi * kendalls_tau /2) = ", base::round(rho_k_1,2)))
 print(base::paste0("G-copula: rho = sin(pi * kendalls_tau /2) = ", base::round(rho_k_2,2)))
 ```
 
-We note that we are very close to the observed rho, hence we think this is an acceptable fit. 
-
+This indicates that the distribution fit is satisfactory, for both the models. 
 
 # 6. As an alternative, determine the copula which is obtained from the Frechet bounds and describes the “worst-case” scenario ----
 

@@ -295,6 +295,7 @@ var_eliptical <- function(
   df <- fit$df
   mu <- fit$mu
   Sigma <- fit$Sigma
+  # Sigma <- fit$covariance
 
   wt_mm_mu <- (as.numeric(t(w) %*% mu)  ) 
   wt.mm.sigma.mm.mu <- sqrt(as.numeric(t(w) %*% Sigma %*% w))
