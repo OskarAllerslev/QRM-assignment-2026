@@ -1,9 +1,12 @@
 
 ---
 title: "Assignment QRM"
-author: "Magnus Sivertsen, Hugo Hendil, Oskar Allerslev"
-output: pdf_document
-date: "2026-03-09"
+author: "Magnus Sivertsen (Rpv759), Hugo Hendil (hfg244), Oskar Allerslev(vjl631)"
+output: 
+  pdf_document:
+    latex_engine: xelatex
+    dev: cairo_pdf
+date: "2026-03-16"
 ---
 
 ```{r setup, include = FALSE}

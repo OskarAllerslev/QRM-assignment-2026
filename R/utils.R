@@ -58,13 +58,13 @@ t.dist.plot <- function(
     ) +
     ggplot2::theme_minimal() +
     ggplot2::labs(
-      title = paste("Empirical vs. Theoretical CDF for", ticker),
+      title = paste("Emp vs. Theo CDF for", ticker),
       subtitle = paste0(
-        "Location (\u03bc): ",
+        " mu: ",
         round(m, 4),
-        " | Scale (\u03c3): ",
+        " | sigma: ",
         round(s, 4),
-        " | df (\u03bd): ",
+        " | df: ",
         round(df, 2)
       ),
       x = "Log-Returns",
@@ -188,7 +188,7 @@ compare.tail <- function(
     ) +
     ggplot2::theme_minimal() +
     ggplot2::labs(
-      title = paste("Conditional Tail Distribution for", ticker),
+      title = paste("Cond. Tail Dist.: ", ticker),
       subtitle = paste("Threshold u =", u),
       x = "Log-Returns *-1 (x > u)",
       y = "CDF",
@@ -198,7 +198,7 @@ compare.tail <- function(
 
 
 
-#' multi_t_fit 
+#' multi_t_fit
 #' @export
 #' @returns tibble
 multi_t_fit <- function(
@@ -219,7 +219,7 @@ multi_t_fit <- function(
     sim2 = sim.1[, 2]
   )
   res <- list(
-    simulated = simulated, 
+    simulated = simulated,
     fit = port.1.fit
   )
 
@@ -228,59 +228,59 @@ multi_t_fit <- function(
 
 
 #' get.pseudo.obs
-#' 
-#' @param ticker ticker symbol for the asset 
+#'
+#' @param ticker ticker symbol for the asset
 #' @param u chosen threshold for the upper tail
 #' @export
 #' @returns numeric vector of uniform pseudo-observations
 get.pseudo.obs <- function(
-  ticker, 
+  ticker,
   u
 ) {
-  data <- get_data() 
+  data <- get_data()
   x <- data |> dplyr::pull(!!ticker)
   n <- length(x)
 
   x_tail <- x[x > u]
   Nu <- length(x_tail)
-  
+
   gpd_fit <- evir::gpd(data = x, threshold = u, method = "ml")
   gamma <- gpd_fit$par.ests["xi"]
   beta  <- gpd_fit$par.ests["beta"]
-  
+
   emp_cdf <- ecdf(x)
-  
+
   U <- dplyr::if_else(
     condition = x <= u,
-    true  = emp_cdf(x), 
+    true  = emp_cdf(x),
     false = 1 - (Nu / n) * (1 + gamma * (x - u) / beta)^(-1 / gamma)
   )
-  
+
   U <- pmin(pmax(U, 1e-6), 1 - 1e-6)
-  
+
   return(U)
 }
 
 
 
-#' UpperTailDependence 
+#' UpperTailDependence
 #' @export
 #' @returns float
 UpperTailDependence <- function(
-  quantile_for_uniform = 0.95, 
+  quantile_for_uniform = 0.95,
   copula_data
 ) {
   n <- nrow(copula_data)
-  
+
   Cuu <- copula_data  |> dplyr::filter(
     dplyr::if_all(dplyr::everything(), ~ .x <= quantile_for_uniform)
-  )   |> 
+  )   |>
     nrow()
   C <- Cuu / n
   tæller <- (1 - 2 * quantile_for_uniform) +  C
   nævner <- (1- quantile_for_uniform)
   return(tæller / nævner)
-  
+
 }
 
 
@@ -288,16 +288,16 @@ UpperTailDependence <- function(
 
 
 var_eliptical <- function(
-  fit, 
-  w = c(10000L, 10000L), 
-  alpha = 0.9999 
+  fit,
+  w = c(10000L, 10000L),
+  alpha = 0.9999
 ) {
   df <- fit$df
   mu <- fit$mu
   Sigma <- fit$Sigma
   # Sigma <- fit$covariance
 
-  wt_mm_mu <- (as.numeric(t(w) %*% mu)  ) 
+  wt_mm_mu <- (as.numeric(t(w) %*% mu)  )
   wt.mm.sigma.mm.mu <- sqrt(as.numeric(t(w) %*% Sigma %*% w))
   rho_y <- stats::qt(p = alpha, df = df)
 
